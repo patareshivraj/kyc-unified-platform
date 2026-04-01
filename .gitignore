@@ -1,0 +1,28 @@
+# Environments
+.env
+
+# Dependencies
+node_modules/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build
+target/
+build/
+dist/
+*.class
+*.jar
+*.war
+
+# OS
+.DS_Store
+Thumbs.db
