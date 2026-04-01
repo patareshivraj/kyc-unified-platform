@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  kyc-frontend:
+    build:
+      context: ./kyc-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:${API_PORT:-5000}
+    networks:
+      - kyc-network
+
+  kyc-orchestrator:
+    build:
+      context: ./kyc-orchestrator
+    ports:
+      - "${API_PORT:-5000}:5000"
+    environment:
+      - SERVER_PORT=5000
+      - KYC_ENGINE_BASE_URL=${KYC_ENGINE_URL:-http://kyc-engine:8000}
+      - CORS_ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000}
+    depends_on:
+      - kyc-engine
+    networks:
+      - kyc-network
+
+  kyc-engine:
+    build:
+      context: ./kyc-engine
+    ports:
+      - "${ENGINE_PORT:-8000}:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - ALLOWED_ORIGINS=http://localhost:${FRONTEND_PORT:-3000},http://localhost:${API_PORT:-5000}
+    networks:
+      - kyc-network
+
+networks:
+  kyc-network:
+    driver: bridge
